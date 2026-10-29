@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Form, status
 #from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
-from app.api.auth_dependencies import get_current_user
+from app.api.auth_dependencies import get_current_user, require_premium
 from app.config.database import get_db
 from app.models.user_model import User
 from app.repository.vault_repository import VaultRepository
@@ -18,7 +18,6 @@ router = APIRouter(prefix="/api/v1/vault", tags=["vault"])
 
 def get_vault_service(db: Annotated[Session, Depends(get_db)])->VaultService:
     return VaultService(VaultRepository(db))
-
 
 @router.post("",response_model=AccountResponse, status_code=status.HTTP_201_CREATED)
 def add_account(
@@ -36,10 +35,11 @@ def add_account(
 def view_accounts(
     service:Annotated[VaultService, Depends(get_vault_service)], 
     current_user:Annotated[User, Depends(get_current_user)], 
-    master_password:Annotated[str,Form])->list[AccountResponse]:
+    master_password:Annotated[str,Form]
+    )->list[AccountResponse]:
     return service.view_accounts(user=current_user, password=master_password)
 
-@router.get("/{account_alias}/generate", response_model=PassResponse)
+@router.post("/{account_alias}/generate", response_model=PassResponse)
 def get_passkey(
         current_user: Annotated[User, Depends(get_current_user)],
         account_alias: str,
@@ -60,5 +60,9 @@ def delete_account (
 
 @router.patch("/{account_id}", response_model=AccountResponse,status_code=status.HTTP_201_CREATED)
 def rotate():
+    ...
+
+@router.get("/{account_alias}/audit_report",status_code=status.HTTP_201_CREATED)
+def get_report(current_user:Annotated[User, Depends(require_premium)], account_alias:str, service: Annotated[VaultService, Depends(get_vault_service)]):
     ...
 

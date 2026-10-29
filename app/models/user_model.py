@@ -1,10 +1,16 @@
 from datetime import datetime
+from enum import StrEnum
 
-from sqlalchemy import DateTime, LargeBinary, String, func
+from sqlalchemy import DateTime, Enum, LargeBinary, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.config.database import Base
 from app.models.account_base_model import Account
+
+
+class UserRole(StrEnum):
+    BASIC = "basic"
+    PREMIUM = "premium"
 
 
 class User(Base):
@@ -25,6 +31,8 @@ class User(Base):
     meta: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
 
     accounts: Mapped[list["Account"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+
+    role: Mapped[UserRole] = mapped_column(Enum(UserRole, name="user_role"), default=UserRole.BASIC, nullable=False)
 
 
 
