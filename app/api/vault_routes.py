@@ -65,4 +65,3 @@ def rotate():
 @router.get("/{account_alias}/audit_report",status_code=status.HTTP_201_CREATED)
 def get_report(current_user:Annotated[User, Depends(require_premium)], account_alias:str, service: Annotated[VaultService, Depends(get_vault_service)]):
     ...
-

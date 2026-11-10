@@ -27,3 +27,12 @@ class UserRepository:
     def get_by_username(self, username:str) -> User | None:
             statement = select(User).where(User.username == username)
             return self.db.scalar(statement)
+
+    def enable_mfa(self, user:User, secret:str):
+        user = self.get_by_id(user_id=user.id)
+        user.totp_secret = secret
+
+        self.db.add(user)
+        self.db.commit()
+        self.db.refresh(user)
+        return user

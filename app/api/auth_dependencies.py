@@ -1,6 +1,7 @@
 import json
 from typing import Annotated
 
+import pyotp
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
@@ -14,7 +15,7 @@ from app.repository.user_repository import UserRepository
 oauth2_schema = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
 def get_user_repository(db: Annotated[Session , Depends(get_db)])->UserRepository:
-    return UserRepository(db)
+        return UserRepository(db)
 
 def get_current_user(token: Annotated[str,Depends(oauth2_schema)], db: Annotated[Session, Depends(get_db)])-> User:
 
@@ -55,3 +56,13 @@ def get_user_meta(user:User):
         payload = json.loads(data.decode("utf-8"))
         meta = AccountMeta()
         return meta.from_dict(payload=payload)
+
+def get_otp_secret()->str:
+        return pyotp.random_base32()
+
+def generate_totp_uri(secret:str, email:str):
+        totp_uri =  pyotp.totp.TOTP(secret).provisioning_uri(name=email,issuer_name="VaultAppName")
+        return {"totp_uri":totp_uri,"secret_numbers": pyotp.TOTP(secret).now()}
+def verify_totp(secret:str):
+        return pyotp.TOTP(secret)
+

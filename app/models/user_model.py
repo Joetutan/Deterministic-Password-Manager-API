@@ -34,5 +34,6 @@ class User(Base):
 
     role: Mapped[UserRole] = mapped_column(Enum(UserRole, name="user_role"), default=UserRole.BASIC, nullable=False)
 
+    totp_secret: Mapped[str | None ] = mapped_column(nullable=True)
 
 

@@ -22,6 +22,14 @@ def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], service: A
     access_token = service.login(email=form_data.username, password=form_data.password)
     return ResponseToken(access_token=access_token, token_type="bearer")
 
+@router.post("/enable-mfa")
+def enable_mfa(current_user: Annotated[UserResponse, Depends(get_current_user)], service:Annotated[AuthService, Depends(get_auth_service)]):
+    return service.enable_mfa(user=current_user)
+
+@router.post("/verify-totp")
+def verify_totp(code:str, email:str, service:Annotated[AuthService, Depends(get_auth_service)]):
+    return service.verify_mfa(code=code, email=email)
+
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: Annotated[UserResponse, Depends(get_current_user)]):
     return current_user

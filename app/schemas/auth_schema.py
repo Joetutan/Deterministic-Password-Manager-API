@@ -15,3 +15,8 @@ class UserResponse(BaseModel):
 class ResponseToken(BaseModel):
     access_token: str
     token_type: str
+
+class MFAChallenge(BaseModel):
+    mfa_required: bool 
+    challenge_token: str
+    token_type:str 
