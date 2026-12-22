@@ -1,23 +1,24 @@
-#import threading
+# import threading
 
-#import pyperclip
-from app.models.account_data_model import AccountMeta
-from app.service.cryptography.passkey_formatter import KeyFormat
+# import pyperclip
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
+from app.models.account_data_model import AccountMeta
+from app.service.cryptography.passkey_formatter import KeyFormat
 
-def gen_account_key( master_key:bytes, account: AccountMeta) -> str:
 
-        info = (f"{account.system_name}:{account.version}".encode())
+def gen_account_key(master_key: bytes, account: AccountMeta) -> str:
 
-        hkdf = HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info)
+    info = f"{account.system_name}:{account.version}".encode()
 
-        account_key = hkdf.derive(master_key)
+    hkdf = HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=info)
 
-        password = KeyFormat().generate_passkey(account_key, account.policy)
+    account_key = hkdf.derive(master_key)
 
-        return password
+    password = KeyFormat().generate_passkey(account_key, account.policy)
 
-        #pyperclip.copy(password)
-        #threading.Timer(20, lambda: pyperclip.copy("")).start()
+    return password
+
+    # pyperclip.copy(password)
+    # threading.Timer(20, lambda: pyperclip.copy("")).start()

@@ -9,7 +9,7 @@ from app.config.env_settings import settings
 
 @dataclass
 class VaultMeta:
-    salt: str =  base64.b64encode(secrets.token_bytes(16)).decode("ascii")
+    salt: str = base64.b64encode(secrets.token_bytes(16)).decode("ascii")
     algorithm: str = settings.algorithm
     cipher: str = settings.cipher
     hash_length: int = settings.hash_length
@@ -31,14 +31,14 @@ class VaultMeta:
         }
 
     @classmethod
-    def dict_to_meta( cls, data:dict) -> VaultMeta:
+    def dict_to_meta(cls, data: dict) -> VaultMeta:
         return cls(
-            salt = data["salt"],
-            algorithm = data["algorithm"],
-            cipher = data["cipher"],
-            hash_length = data["hash_length"],
-            time_cost = data["time_cost"],
-            memory_cost = data["memory_cost"],
-            parallelism = data["parallelism"],
-            version=data["version"]
+            salt=data["salt"],
+            algorithm=data["algorithm"],
+            cipher=data["cipher"],
+            hash_length=data["hash_length"],
+            time_cost=data["time_cost"],
+            memory_cost=data["memory_cost"],
+            parallelism=data["parallelism"],
+            version=data["version"],
         )

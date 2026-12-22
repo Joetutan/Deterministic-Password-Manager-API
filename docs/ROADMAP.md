@@ -16,7 +16,7 @@ all green in CI, and a fresh clone can run `uv sync && docker compose up`.
 
 | Phase | Priority | Focus | Status | Effort |
 |-------|----------|-------|--------|--------|
-| 0 | P0 | Unblock tooling & CI | ☐ Not started | ½ day |
+| 0 | P0 | Unblock tooling & CI | 🟡 In progress (commit/push remaining) | ½ day |
 | 1 | P1 | Security & correctness fixes | ☐ Not started | 1–2 days |
 | 2 | P2 | Structure & cleanup | ☐ Not started | 1–2 days |
 | 3 | P3 | Tests & coverage | ☐ Not started | 2–3 days |
@@ -30,23 +30,8 @@ Get the project runnable and CI enforcing quality before touching logic.
 
 > Detailed checklist: [PHASE_0.md](./PHASE_0.md)
 
-- [ ] Recreate the broken virtualenv: `rm -rf .venv && uv sync`
-- [ ] Fix `.gitignore`
-  - [ ] Stop ignoring `migrations/` (currently line 7 blocks new migrations)
-  - [ ] Stop ignoring `.env.example`
-  - [ ] Keep ignoring `.env`, `.venv/`, `__pycache__/`
-- [ ] Commit the existing migration `migrations/versions/050c238fa5b1_create_users.py`
-- [ ] Fix Dockerfile
-  - [ ] Rename `dockerfile` → `Dockerfile` (compose expects `Dockerfile`; Linux is case-sensitive)
-  - [ ] Copy `app/` into the image instead of relying on a bind mount
-  - [ ] Replace `fastapi dev` CMD with a production `uvicorn` command
-- [ ] Fill `.env.example` with every variable from `.env` using safe placeholders
-- [ ] Add `[dependency-groups] dev` to `pyproject.toml` (pytest, pytest-cov, httpx, ruff, mypy, pre-commit)
-- [ ] Add `[tool.ruff]`, `[tool.ruff.lint]`, `[tool.pytest.ini_options]` config
-- [ ] Run `ruff format .` and `ruff check --fix .` once for a clean baseline
-- [ ] Add `.github/workflows/ci.yml` (`lint` + `test` jobs, Postgres service container)
-- [ ] Add `.pre-commit-config.yaml` (ruff check + format)
-- [ ] Commit the current uncommitted `docker-compose.yml` / `dockerfile` edits
+Status: 🟡 **In progress** — tooling, lint/type/test baseline, Docker image, and pre-commit are green locally.
+Remaining: commit the working tree, push, and confirm CI is green.
 
 **Gate:** CI runs on push/PR and passes (lint + a trivial smoke test).
 

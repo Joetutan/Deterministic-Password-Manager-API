@@ -10,22 +10,9 @@ services:
       - .env
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-    
-    command: 
-       - uv
-       - run
-       - uvicorn
-       - app.main:app
-       - --host
-       - 0.0.0.0
-       - --port
-       - "8000"
 
     ports:
       - "8000:8000"
-
-    volumes:
-      - ./:/app
 
     depends_on:
       postgres:

@@ -14,14 +14,16 @@ if TYPE_CHECKING:
 class Account(Base):
     __tablename__ = "accounts"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True),primary_key=True,default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
 
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"),nullable=False,index=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
 
     account_alias: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
 
     system_name: Mapped[str] = mapped_column(String(255), nullable=False)
 
-    payload: Mapped[bytes] = mapped_column(LargeBinary,nullable=False)
+    payload: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
 
     user: Mapped["User"] = relationship(back_populates="accounts")

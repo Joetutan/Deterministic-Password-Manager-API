@@ -14,27 +14,25 @@ class AccountMeta:
     username: str
     version: int = 1
 
-    def to_dict(self)->dict:
+    def to_dict(self) -> dict:
         return {
             "last_rotated": self.last_rotated.isoformat(),
             "system_name": self.system_name,
             "user_name": self.username,
             "version": self.version,
             "policy": self.policy.to_dict(),
-
         }
 
     @classmethod
-    def from_dict(cls, data:dict) -> AccountMeta:
+    def from_dict(cls, data: dict) -> AccountMeta:
         return cls(
             last_rotated=datetime.fromisoformat(data["last_rotated"]),
-            system_name = data["system_name"],
-            username = data["user_name"],
-            version = data["version"],
-            policy=AccountPolicy.from_dict(data["policy"])
+            system_name=data["system_name"],
+            username=data["user_name"],
+            version=data["version"],
+            policy=AccountPolicy.from_dict(data["policy"]),
         )
 
-
-    def rotate(self, version:int)->None:
+    def rotate(self, version: int) -> None:
         self.version = version
         self.last_rotated = datetime.now(UTC)

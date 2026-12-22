@@ -1,0 +1,24 @@
+.git
+.gitignore
+.venv
+.env
+.env.*
+.github
+.pre-commit-config.yaml
+
+# Python caches / build artifacts
+__pycache__/
+*.py[oc]
+*.egg-info/
+build/
+dist/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Not needed inside the runtime image
+tests/
+docs/
+docker-compose.yml
+Dockerfile
+.dockerignore

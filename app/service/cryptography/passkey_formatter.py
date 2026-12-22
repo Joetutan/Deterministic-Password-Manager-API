@@ -1,17 +1,16 @@
 import hashlib
 import hmac
-import string
 
 from app.models.policy_data_model import AccountPolicy
 
-'''
+"""
 char_set = {
     "lower": string.ascii_lowercase,
     "upper": string.ascii_uppercase,
     "digits": string.digits,
     "symbols": "!@#$%^&*()-_=+[]{}"
 }
-'''
+"""
 char_set = {
     "lower": "abcdefghijklmnopqrstuvwxyz",
     "upper": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
@@ -21,8 +20,7 @@ char_set = {
 
 
 class KeyFormat:
-
-    def generate_passkey(self, account_key:bytes, policy: AccountPolicy)->str:
+    def generate_passkey(self, account_key: bytes, policy: AccountPolicy) -> str:
 
         groups = []
 
@@ -38,13 +36,13 @@ class KeyFormat:
         if policy.symbols:
             groups.append(char_set["symbols"])
 
-
         if not groups:
             raise ValueError("No charset selected")
 
         if policy.length < len(groups):
-            raise ValueError("Password, length must be at least the number of enabled character classes")
-
+            raise ValueError(
+                "Password, length must be at least the number of enabled character classes"
+            )
 
         stream = self._byte_stream(account_key)
 
@@ -56,11 +54,11 @@ class KeyFormat:
             byte = next(stream)
             password.append(group[byte % len(group)])
 
-         # step 2: Fill-in remaining characters.
+        # step 2: Fill-in remaining characters.
 
         alphabet = "".join(groups)
 
-        while len(password) <  policy.length:
+        while len(password) < policy.length:
             byte = next(stream)
             password.append(alphabet[byte % len(alphabet)])
 
@@ -74,15 +72,13 @@ class KeyFormat:
 
         return "".join(password)
 
+    def _byte_stream(self, key: bytes):
 
-    def _byte_stream(self, key:bytes):
-
-        counter= 0
+        counter = 0
 
         while True:
-            block = hmac.new(key, counter.to_bytes(4, "big"),hashlib.sha256).digest()
+            block = hmac.new(key, counter.to_bytes(4, "big"), hashlib.sha256).digest()
 
             yield from block
 
             counter += 1
-         
