@@ -1,7 +1,7 @@
 import uuid
 from typing import TYPE_CHECKING
 
-from sqlalchemy import ForeignKey, LargeBinary, String
+from sqlalchemy import ForeignKey, LargeBinary, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -13,6 +13,9 @@ if TYPE_CHECKING:
 
 class Account(Base):
     __tablename__ = "accounts"
+    __table_args__ = (
+        UniqueConstraint("user_id", "account_alias", name="uq_accounts_user_id_alias"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
 
@@ -20,7 +23,7 @@ class Account(Base):
         ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
-    account_alias: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    account_alias: Mapped[str] = mapped_column(String(255), nullable=False)
 
     system_name: Mapped[str] = mapped_column(String(255), nullable=False)
 

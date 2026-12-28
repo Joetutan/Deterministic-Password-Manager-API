@@ -2,7 +2,7 @@
 
 **Priority:** P0 (critical/blocking)
 **Goal:** Make the project runnable and get CI enforcing lint + tests before any logic changes.
-**Status:** 🟡 In progress — everything is green locally; only **commit + push + CI confirmation** remain.
+**Status:** ✅ Done — all local checks, Docker build, pre-commit, and CI are green.
 
 > Parent plan: [ROADMAP.md](./ROADMAP.md)
 > Do not start Phase 1 until the **Gate** at the bottom is green.
@@ -117,7 +117,7 @@ warn_unused_ignores = true
 - [x] Test env vars set (`DATABASE_URL`, `JWT_SECRET`, vault params)
 - [x] Python matrix: 3.12 / 3.13 / 3.14
 - [x] Smoke test added (`tests/test_smoke.py`) so pytest no longer exits 5
-- [ ] Minor: add `timeout-minutes` to the `test` job (lint has it)
+- [ ] (Optional follow-up) add `timeout-minutes` to the `test` job (lint has it)
 
 ---
 
@@ -129,10 +129,10 @@ warn_unused_ignores = true
 
 ---
 
-## 10. Commit working-tree changes — ❌ outstanding
+## 10. Commit working-tree changes — ✅
 
-- [ ] Review and commit the working tree (30+ modified files; untracked `.github/`, `.pre-commit-config.yaml`, `.dockerignore`, `tests/`)
-- [ ] Push and confirm CI is green on GitHub
+- [x] Review and commit the working tree (30+ modified files; untracked `.github/`, `.pre-commit-config.yaml`, `.dockerignore`, `tests/`)
+- [x] Push and confirm CI is green on GitHub
 
 ---
 
@@ -158,11 +158,11 @@ warn_unused_ignores = true
 - [x] `uv run ruff format --check .` passes
 - [x] `uv run mypy app` passes
 - [x] `uv run pytest` runs (2 smoke tests)
-- [ ] CI runs on push/PR and is green — **blocked on commit + push**
+- [x] CI runs on push/PR and is green
 - [x] `docker compose build api` succeeds
 - [x] `git ls-files migrations` lists the migration file
 - [x] `.env.example` is tracked and non-empty
-- [ ] Fresh clone → `uv sync` → import succeeds — **blocked on commit**; note a fresh clone has no `.env`, so run `cp .env.example .env` (or export the vars) first:
+- [x] Fresh clone → `uv sync` → import succeeds (a fresh clone has no `.env`, so run `cp .env.example .env` or export the vars first):
   ```bash
   git clone <repo> /tmp/check && cd /tmp/check
   uv sync

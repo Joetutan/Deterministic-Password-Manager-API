@@ -23,3 +23,8 @@ class MFAChallenge(BaseModel):
     mfa_required: bool
     challenge_token: str
     token_type: str
+
+
+class MFAVerifyRequest(BaseModel):
+    challenge_token: str
+    code: str

@@ -2,14 +2,14 @@ from __future__ import annotations
 
 import base64
 import secrets
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from app.config.env_settings import settings
 
 
 @dataclass(slots=True, frozen=True)
 class AccountMeta:
-    salt: bytes = secrets.token_bytes(16)
+    salt: bytes = field(default_factory=lambda: secrets.token_bytes(16))
     algorithm: str = settings.algorithm
     cipher: str = settings.cipher
     hash_length: int = settings.hash_length

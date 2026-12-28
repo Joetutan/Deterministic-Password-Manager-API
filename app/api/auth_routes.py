@@ -6,7 +6,13 @@ from fastapi.security import OAuth2PasswordRequestForm
 from app.api.auth_dependencies import get_current_user, get_user_repository
 from app.models.user_model import User
 from app.repository.user_repository import UserRepository
-from app.schemas.auth_schema import ResponseToken, UserCreate, UserResponse
+from app.schemas.auth_schema import (
+    MFAChallenge,
+    MFAVerifyRequest,
+    ResponseToken,
+    UserCreate,
+    UserResponse,
+)
 from app.service.auth_service import AuthService
 
 router = APIRouter(prefix="/api/v1/auth", tags=["authentication"])
@@ -25,13 +31,12 @@ def register(
     return service.register(username=data.username, email=data.email, password=data.password)
 
 
-@router.post("/login", response_model=ResponseToken)
+@router.post("/login", response_model=ResponseToken | MFAChallenge)
 def login(
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
     service: Annotated[AuthService, Depends(get_auth_service)],
-) -> ResponseToken:
-    access_token = service.login(email=form_data.username, password=form_data.password)
-    return ResponseToken(access_token=access_token, token_type="bearer")
+) -> ResponseToken | MFAChallenge:
+    return service.login(email=form_data.username, password=form_data.password)
 
 
 @router.post("/enable-mfa")
@@ -42,9 +47,11 @@ def enable_mfa(
     return service.enable_mfa(user=current_user)
 
 
-@router.post("/verify-totp")
-def verify_totp(code: str, email: str, service: Annotated[AuthService, Depends(get_auth_service)]):
-    return service.verify_mfa(code=code, email=email)
+@router.post("/verify-totp", response_model=ResponseToken)
+def verify_totp(
+    payload: MFAVerifyRequest, service: Annotated[AuthService, Depends(get_auth_service)]
+):
+    return service.verify_mfa(challenge_token=payload.challenge_token, code=payload.code)
 
 
 @router.get("/me", response_model=UserResponse)

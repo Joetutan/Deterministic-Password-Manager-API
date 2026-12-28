@@ -2,14 +2,16 @@ from __future__ import annotations
 
 import base64
 import secrets
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from app.config.env_settings import settings
 
 
 @dataclass
 class VaultMeta:
-    salt: str = base64.b64encode(secrets.token_bytes(16)).decode("ascii")
+    salt: str = field(
+        default_factory=lambda: base64.b64encode(secrets.token_bytes(16)).decode("ascii")
+    )
     algorithm: str = settings.algorithm
     cipher: str = settings.cipher
     hash_length: int = settings.hash_length
