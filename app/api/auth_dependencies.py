@@ -1,6 +1,7 @@
 import json
 from typing import Annotated
 
+import jwt
 import pyotp
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
@@ -31,14 +32,14 @@ def get_current_user(
     )
 
     try:
-        user_id = security.verify_access_token(token)
+        subject = security.verify_access_token(token)
 
-        if user_id is None:
+        if subject is None:
             raise credentials_exception
 
-        user_id = int(user_id)
+        user_id = int(subject)
 
-    except (ValueError, TypeError) as exc:
+    except (jwt.InvalidTokenError, ValueError, TypeError) as exc:
         raise credentials_exception from exc
 
     repository = UserRepository(db)

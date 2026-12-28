@@ -71,11 +71,11 @@ def delete_account(
     service.delete_account(user=current_user, account_alias=account_alias)
 
 
-@router.patch("/{account_id}", response_model=AccountResponse, status_code=status.HTTP_201_CREATED)
-def rotate(): ...
+@router.patch("/{account_alias}", response_model=AccountResponse, status_code=status.HTTP_200_OK)
+def rotate(account_alias: str): ...
 
 
-@router.get("/{account_alias}/audit_report", status_code=status.HTTP_201_CREATED)
+@router.get("/{account_alias}/audit_report", status_code=status.HTTP_200_OK)
 def get_report(
     current_user: Annotated[User, Depends(require_premium)],
     account_alias: str,

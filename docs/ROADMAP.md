@@ -16,8 +16,8 @@ all green in CI, and a fresh clone can run `uv sync && docker compose up`.
 
 | Phase | Priority | Focus | Status | Effort |
 |-------|----------|-------|--------|--------|
-| 0 | P0 | Unblock tooling & CI | 🟡 In progress (commit/push remaining) | ½ day |
-| 1 | P1 | Security & correctness fixes | ☐ Not started | 1–2 days |
+| 0 | P0 | Unblock tooling & CI | ✅ Done | ½ day |
+| 1 | P1 | Security & correctness fixes | ✅ Done | 1–2 days |
 | 2 | P2 | Structure & cleanup | ☐ Not started | 1–2 days |
 | 3 | P3 | Tests & coverage | ☐ Not started | 2–3 days |
 | 4 | P4 | Documentation & polish | ☐ Not started | 1 day |
@@ -30,8 +30,7 @@ Get the project runnable and CI enforcing quality before touching logic.
 
 > Detailed checklist: [PHASE_0.md](./PHASE_0.md)
 
-Status: 🟡 **In progress** — tooling, lint/type/test baseline, Docker image, and pre-commit are green locally.
-Remaining: commit the working tree, push, and confirm CI is green.
+Status: ✅ **Done** — tooling, lint/type/test baseline, Docker image, pre-commit, and CI are all green.
 
 **Gate:** CI runs on push/PR and passes (lint + a trivial smoke test).
 
@@ -41,20 +40,9 @@ Remaining: commit the working tree, push, and confirm CI is green.
 
 Real bugs that affect data integrity or security. Fix before any feature work.
 
-- [ ] **Shared salt bug** — `app/models/meta_data_model.py:11` and `app/config/vault_meta.py:9`
-  - [ ] Replace `salt: bytes = secrets.token_bytes(16)` with `field(default_factory=lambda: secrets.token_bytes(16))`
-  - [ ] Add a regression test proving two instances get different salts
-- [ ] **MFA not enforced at login** — `app/service/auth_service.py:30-42`
-  - [ ] `login()` returns a short-lived challenge token when `totp_secret` is set, not an access token
-  - [ ] `verify-totp` validates the code then issues the real access token
-  - [ ] Add attempt limiting / rate limiting on TOTP verification
-- [ ] **Alias uniqueness is global, not per-user** — `app/models/account_base_model.py:18`
-  - [ ] Replace `unique=True` with `UniqueConstraint("user_id", "account_alias")`
-  - [ ] Add an Alembic migration for the constraint change
-- [ ] **`username` mapped as `Mapped[int]` on a String column** — `app/models/user_model.py:16` → `Mapped[str]`
-- [ ] `get_all` should return `200 []` for an empty vault, not `404` — `app/repository/vault_repository.py:57`
-- [ ] Fix incorrect `status_code` values (e.g. `201` on PATCH/GET report) — `app/api/vault_routes.py`
-- [ ] Add regression test: user A cannot read/delete user B's alias (cross-tenant isolation)
+> Detailed checklist: [PHASE_1.md](./PHASE_1.md)
+
+Status: ✅ **Done** — all Phase 1 fixes implemented, regression-tested, and migrations verified (upgrade/downgrade/upgrade)
 
 **Gate:** Security regressions covered by tests; migration applies cleanly on a fresh DB.
 
@@ -63,6 +51,10 @@ Real bugs that affect data integrity or security. Fix before any feature work.
 ## Phase 2 — Structure & cleanup (P2)
 
 Enforce layering and remove dead/duplicate code.
+
+> Detailed checklist: [PHASE_2.md](./PHASE_2.md)
+
+Status: ☐ **Not started**
 
 - [ ] Create `app/core/` and move cross-cutting code out of `app/api`
   - [ ] `core/config.py` ← `config/env_settings.py`
@@ -114,4 +106,3 @@ Enforce layering and remove dead/duplicate code.
 
 - Do **not** restart the project — the crypto core is the valuable part and is sound.
 - Commit at the end of each phase so the history stays bisectable.
-- Keep the `docker-compose.yml` / `dockerfile` changes from the current working tree as part of Phase 0.
